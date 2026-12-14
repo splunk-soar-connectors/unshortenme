@@ -1,7 +1,7 @@
 # unshorten.me
 
 Publisher: Splunk <br>
-Connector Version: 2.0.8 <br>
+Connector Version: 3.0.0 <br>
 Product Vendor: Unshorten.me <br>
 Product Name: Unshorten.me <br>
 Minimum Product Version: 7.0.0
