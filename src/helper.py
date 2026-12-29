@@ -35,9 +35,7 @@ def make_request(endpoint: str) -> dict[str, Any]:
             response = client.get(url)
         response.raise_for_status()
     except httpx2.HTTPStatusError as e:
-        raise ActionFailure(
-            f"Error response from server (HTTP {e.response.status_code})"
-        ) from e
+        raise ActionFailure(f"Error response from server (HTTP {e.response.status_code})") from e
     except httpx2.InvalidURL as e:
         raise ActionFailure("The API request URL was invalid.") from e
     except httpx2.RequestError as e:
@@ -46,16 +44,12 @@ def make_request(endpoint: str) -> dict[str, Any]:
     content_type = response.headers.get("content-type", "").lower()
     # The legacy /json/ endpoint serves JSON with a text/html content type.
     if "html" not in content_type and "json" not in content_type:
-        raise ActionFailure(
-            f"Unexpected response from server (HTTP {response.status_code})"
-        )
+        raise ActionFailure(f"Unexpected response from server (HTTP {response.status_code})")
 
     try:
         data = response.json()
     except ValueError as e:
-        raise ActionFailure(
-            f"Expected JSON from server (HTTP {response.status_code})"
-        ) from e
+        raise ActionFailure(f"Expected JSON from server (HTTP {response.status_code})") from e
 
     if not isinstance(data, dict):
         raise ActionFailure(
@@ -65,8 +59,6 @@ def make_request(endpoint: str) -> dict[str, Any]:
     if "error" in data:
         error = data["error"]
         reason = _error_excerpt(error) if isinstance(error, str) else ""
-        raise ActionFailure(
-            f"API returned error: {reason}" if reason else "API returned an error."
-        )
+        raise ActionFailure(f"API returned error: {reason}" if reason else "API returned an error.")
 
     return data

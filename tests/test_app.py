@@ -40,26 +40,18 @@ def mock_http(monkeypatch: pytest.MonkeyPatch) -> MockHTTP:
     return install
 
 
-@pytest.mark.parametrize(
-    "content_type", ["application/json", "text/html; charset=utf-8"]
-)
+@pytest.mark.parametrize("content_type", ["application/json", "text/html; charset=utf-8"])
 def test_make_request_returns_json(mock_http: MockHTTP, content_type: str) -> None:
     expected = {"resolved_url": "https://example.com", "usage_count": 1}
     mock_http(
-        lambda request: httpx2.Response(
-            200, headers={"Content-Type": content_type}, json=expected
-        )
+        lambda request: httpx2.Response(200, headers={"Content-Type": content_type}, json=expected)
     )
 
     assert make_request("example.com") == expected
 
 
-@pytest.mark.parametrize(
-    "content_type", ["application/json", "text/html; charset=utf-8"]
-)
-def test_make_request_raises_for_api_error(
-    mock_http: MockHTTP, content_type: str
-) -> None:
+@pytest.mark.parametrize("content_type", ["application/json", "text/html; charset=utf-8"])
+def test_make_request_raises_for_api_error(mock_http: MockHTTP, content_type: str) -> None:
     mock_http(
         lambda request: httpx2.Response(
             200,
@@ -73,9 +65,7 @@ def test_make_request_raises_for_api_error(
 
 
 @pytest.mark.parametrize("payload", [None, [], ["error"], "error", 42, True])
-def test_make_request_rejects_non_object_json(
-    mock_http: MockHTTP, payload: object
-) -> None:
+def test_make_request_rejects_non_object_json(mock_http: MockHTTP, payload: object) -> None:
     mock_http(
         lambda request: httpx2.Response(
             200,
@@ -84,9 +74,7 @@ def test_make_request_rejects_non_object_json(
         )
     )
 
-    with pytest.raises(
-        ActionFailure, match="Unexpected non-object JSON response from server"
-    ):
+    with pytest.raises(ActionFailure, match="Unexpected non-object JSON response from server"):
         make_request("example.com")
 
 
@@ -98,9 +86,7 @@ def test_make_request_rejects_non_object_json(
         "http://unshorten.me/json/next",
     ],
 )
-def test_make_request_does_not_follow_api_redirects(
-    mock_http: MockHTTP, location: str
-) -> None:
+def test_make_request_does_not_follow_api_redirects(mock_http: MockHTTP, location: str) -> None:
     requests = []
 
     def respond(request: httpx2.Request) -> httpx2.Response:
@@ -173,9 +159,7 @@ def test_registered_lookup_reports_sdk_failure_message(
     (result,) = results
     assert result.get_status() is False
     assert not result.get_param()
-    assert result.get_message().startswith(
-        f"Action failure in lookup url: {expected_message}"
-    )
+    assert result.get_message().startswith(f"Action failure in lookup url: {expected_message}")
     assert not result.get_data()
     assert not result.get_summary()
 
@@ -187,9 +171,7 @@ def test_registered_lookup_keeps_typed_success_output(
 
     def respond(request: httpx2.Request) -> httpx2.Response:
         assert request.url.raw_path == b"/json/example.com%2Fpath%3Fa%3D1%26b%3D2"
-        return httpx2.Response(
-            200, json={"resolved_url": "https://example.com/", "usage_count": 1}
-        )
+        return httpx2.Response(200, json={"resolved_url": "https://example.com/", "usage_count": 1})
 
     mock_http(respond)
     results = []
