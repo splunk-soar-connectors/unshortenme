@@ -23,7 +23,6 @@ from src.app import app
 from src.asset import Asset
 from src.helper import make_request
 
-
 type MockHTTP = Callable[[Callable[[httpx2.Request], httpx2.Response]], None]
 
 

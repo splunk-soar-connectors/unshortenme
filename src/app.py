@@ -19,7 +19,6 @@ from .actions import register_actions
 from .asset import Asset
 from .helper import make_request
 
-
 app = App(
     name="unshorten.me",
     app_type="information",
